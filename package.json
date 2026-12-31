@@ -1,30 +1,48 @@
 {
   "name": "wiz-light-mcp",
-  "version": "1.0.0",
-  "description": "MCP server for controlling WiZ smart lights. Turn lights on/off, set colors, activate scenes, and discover bulbs — all from Claude.",
+  "version": "2.0.0",
+  "description": "MCP server for controlling WiZ smart lights. Turn lights on/off, set colors, activate scenes, and discover bulbs, all from Claude.",
   "type": "module",
-  "main": "dist/index.js",
+  "main": "./dist/index.js",
   "bin": {
-    "wiz-light-mcp": "./dist/index.js"
+    "wiz-light-mcp": "dist/index.js"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "tsc && node dist/index.js",
-    "prepublishOnly": "npm run build"
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
   },
-  "keywords": ["mcp", "wiz", "smart-light", "iot", "claude", "claude-code"],
+  "keywords": [
+    "mcp",
+    "wiz",
+    "smart-light",
+    "iot",
+    "claude",
+    "claude-code"
+  ],
   "author": "Serafin Sanchez",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serafinsanchez/wiz-light-mcp.git"
+  },
+  "homepage": "https://github.com/serafinsanchez/wiz-light-mcp#readme",
+  "bugs": "https://github.com/serafinsanchez/wiz-light-mcp/issues",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.28.0",
-    "zod": "^3.22.0"
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "typescript": "^5.2.0"
-  },
-  "engines": {
-    "node": ">=18.0.0"
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^20.19.43",
+    "typescript": "^7.1.2"
   }
 }
