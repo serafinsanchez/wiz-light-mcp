@@ -1,21 +1,36 @@
 #!/usr/bin/env node
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { readFileSync } from "node:fs";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { registerTools } from "./tools.js";
 import { discover } from "./wiz-client.js";
 
-const server = new McpServer({
-  name: "wiz-light",
-  version: "1.0.0",
+const { version } = JSON.parse(
+  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+) as { version: string };
+
+// Best-effort warm-up. Tools wait for it, and scan again if it found nothing.
+discover().catch((err: Error) => {
+  console.error(`wiz-light: startup discovery failed: ${err.message}`);
 });
 
-registerTools(server);
-
-// Auto-discover bulbs on startup (non-blocking, best-effort)
-discover().catch(() => {
-  // Silent failure — user can call discover_lights manually
+// serveStdio handles both the 2025 `initialize` handshake and the stateless
+// 2026-07-28 protocol. A server wired to StdioServerTransport only speaks 2025.
+const handle = serveStdio(() => {
+  const server = new McpServer(
+    { name: "wiz-light", title: "WiZ Lights", version },
+    {
+      instructions:
+        'Controls WiZ smart lights on the local network. Every tool that takes a target accepts a light name, an IP address, or "all". Lights are discovered automatically, so call discover_lights only when one is missing.',
+    },
+  );
+  registerTools(server);
+  return server;
 });
 
-const transport = new StdioServerTransport();
-await server.connect(transport);
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.on(signal, () => {
+    void handle.close().finally(() => process.exit(0));
+  });
+}
